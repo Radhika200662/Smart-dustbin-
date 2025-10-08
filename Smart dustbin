@@ -1,0 +1,41 @@
+#include <Servo.h>
+
+Servo lidServo;  // Servo for dustbin lid
+const int trigPin = 9;  // Ultrasonic sensor trigger
+const int echoPin = 10; // Ultrasonic sensor echo
+long duration;
+int distance;
+
+void setup() {
+  lidServo.attach(6); // Servo signal pin
+  lidServo.write(0);  // Lid closed initially
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Send ultrasonic pulse
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  // Read echo
+  duration = pulseIn(echoPin, HIGH);
+  distance = duration * 0.034 / 2; // Convert to cm
+
+  Serial.print("Distance: ");
+  Serial.println(distance);
+
+  // Open lid if hand/trash is near
+  if (distance < 15) {
+    lidServo.write(90); // Open lid
+    delay(3000);        // Keep lid open for 3 sec
+  } else {
+    lidServo.write(0);  // Close lid
+  }
+
+  delay(500);
+}
